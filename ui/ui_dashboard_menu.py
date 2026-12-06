@@ -124,7 +124,6 @@ class Ui_DashboardMenu(object):
         self.spnHarga.setDecimals(2)
         self.spnHarga.setMaximum(99999999.99)
         self.spnHarga.setSingleStep(500.0)
-        self.spnHarga.setShowGroupSeparator(True)
         self.spnHarga.setObjectName("spnHarga")
         self.formMenuKanan.setWidget(0, QtWidgets.QFormLayout.FieldRole, self.spnHarga)
         self.lblKeterangan = QtWidgets.QLabel(self.grpForm)
