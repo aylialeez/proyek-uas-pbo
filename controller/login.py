@@ -2,7 +2,7 @@ from PyQt5.QtWidgets import QLineEdit, QMainWindow
 from mysql.connector import Error
 
 from model.sesi import Sesi
-from model.user import User
+from model.user import Admin
 from ui.ui_login import Ui_LoginWindow
 
 
@@ -30,7 +30,7 @@ class LoginController(QMainWindow):
             return
 
         try:
-            user = User.login(username, password)
+            user = Admin.login(username, password)
         except Error:
             self.ui.lblPesan.setText("Tidak dapat terhubung ke database.")
             return

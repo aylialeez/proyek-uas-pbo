@@ -21,8 +21,10 @@ class Navigator:
             from controller.kategori import KategoriController as Kelas
         elif nama == "transaksi":
             from controller.transaksi import TransaksiController as Kelas
-        elif nama == "user":
-            from controller.user import UserController as Kelas
+        elif nama == "admin":
+            from controller.admin import AdminController as Kelas
+        elif nama == "pelanggan":
+            from controller.pelanggan import PelangganController as Kelas
         else:
             raise ValueError(f"Halaman tidak dikenal: {nama}")
 

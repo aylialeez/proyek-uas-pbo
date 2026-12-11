@@ -1,6 +1,8 @@
 from PyQt5.QtCore import QDate
+from PyQt5.QtWidgets import QDialog
 
 from controller.base_dashboard import BaseDashboard, rupiah
+from controller.tambah_pesanan import TambahPesananDialog
 from model.detail_transaksi import DetailTransaksi
 from model.transaksi import Transaksi
 from ui.ui_dashboard_transaksi import Ui_DashboardTransaksi
@@ -15,6 +17,9 @@ class TransaksiController(BaseDashboard):
 
         self.__filter = {}      # kosong = tampilkan semua transaksi
 
+        self.ui.btnTambahPesanan.clicked.connect(self.tambah_pesanan)
+        self.ui.btnUbahPesanan.clicked.connect(self.ubah_pesanan)
+        self.ui.btnHapusPesanan.clicked.connect(self.hapus_pesanan)
         self.ui.btnFilter.clicked.connect(self.terapkan_filter)
         self.ui.btnReset.clicked.connect(self.reset_filter)
         self.ui.txtCari.returnPressed.connect(self.terapkan_filter)
@@ -54,6 +59,49 @@ class TransaksiController(BaseDashboard):
         self.ui.dateDari.setDate(QDate.currentDate())
         self.ui.dateSampai.setDate(QDate.currentDate())
         self.muat_tabel()
+
+    # ---------- CRUD pesanan manual ----------
+    def tambah_pesanan(self):
+        dialog = TambahPesananDialog(parent=self)
+        if dialog.exec_() == QDialog.Accepted:
+            self.muat_tabel()
+
+    def ubah_pesanan(self):
+        r = self.baris_terpilih(self.ui.tblTransaksi)
+        if r < 0:
+            self.peringatan("Pilih transaksi pada tabel terlebih dahulu.")
+            return
+        id_transaksi = int(self.ui.tblTransaksi.item(r, 0).text())
+        dialog = TambahPesananDialog(parent=self, id_transaksi=id_transaksi)
+        if dialog.exec_() == QDialog.Accepted:
+            self.muat_tabel()
+
+    def hapus_pesanan(self):
+        r = self.baris_terpilih(self.ui.tblTransaksi)
+        if r < 0:
+            self.peringatan("Pilih transaksi pada tabel terlebih dahulu.")
+            return
+        id_transaksi = int(self.ui.tblTransaksi.item(r, 0).text())
+        nama_pelanggan = self.ui.tblTransaksi.item(r, 1).text()
+        status = self.ui.tblTransaksi.item(r, 7).text()
+
+        if status == "Selesai":
+            pesan = (
+                f"PERINGATAN: Transaksi #{id_transaksi} milik '{nama_pelanggan}' "
+                f"sudah berstatus Selesai.\nMenghapus pesanan ini akan memengaruhi "
+                f"catatan pembukuan!\n\nYakin ingin tetap menghapus pesanan ini?"
+            )
+        else:
+            pesan = f"Yakin ingin menghapus transaksi #{id_transaksi} milik '{nama_pelanggan}'?"
+
+        if not self.konfirmasi("Hapus Pesanan", pesan):
+            return
+
+        def aksi():
+            Transaksi(id_transaksi=id_transaksi).hapus()
+            self.info("Pesanan berhasil dihapus.")
+            self.muat_tabel()
+        self.jalankan(aksi)
 
     # ---------- detail ----------
     def kosongkan_detail(self):

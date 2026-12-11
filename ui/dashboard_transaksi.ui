@@ -172,7 +172,7 @@ Bendo</string>
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="btnDataUser">
+        <widget class="QPushButton" name="btnDataAdmin">
          <property name="minimumSize">
           <size>
            <width>0</width>
@@ -180,7 +180,23 @@ Bendo</string>
           </size>
          </property>
          <property name="text">
-          <string>👤  Data User</string>
+          <string>👤  Data Admin</string>
+         </property>
+         <property name="nav" stdset="0">
+          <string>true</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnDataPelanggan">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>40</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>👥  Data Pelanggan</string>
          </property>
          <property name="nav" stdset="0">
           <string>true</string>
@@ -258,6 +274,68 @@ Bendo</string>
        </layout>
       </item>
       <item>
+       <layout class="QHBoxLayout" name="actionRow">
+        <item>
+         <widget class="QPushButton" name="btnTambahPesanan">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>36</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Tambah Pesanan</string>
+          </property>
+          <property name="role" stdset="0">
+           <string>primary</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnUbahPesanan">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>36</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Ubah Pesanan</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnHapusPesanan">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>36</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Hapus Pesanan</string>
+          </property>
+          <property name="role" stdset="0">
+           <string>danger</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="actionSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+      <item>
        <layout class="QHBoxLayout" name="filterRow">
         <item>
          <widget class="QLabel" name="lblCari">
@@ -277,38 +355,7 @@ Bendo</string>
          </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="cmbFilterStatus">
-          <item>
-           <property name="text">
-            <string>Semua</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Menunggu Pembayaran</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Diproses</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Siap Diambil/Dikirim</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Selesai</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Dibatalkan</string>
-           </property>
-          </item>
-         </widget>
+         <widget class="QComboBox" name="cmbFilterStatus"/>
         </item>
         <item>
          <widget class="QLabel" name="lblDari">
@@ -429,7 +476,7 @@ Bendo</string>
          </column>
          <column>
           <property name="text">
-           <string>Username</string>
+           <string>Pelanggan</string>
           </property>
          </column>
          <column>
@@ -450,6 +497,11 @@ Bendo</string>
          <column>
           <property name="text">
            <string>Alamat</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Ongkir</string>
           </property>
          </column>
          <column>
@@ -534,28 +586,7 @@ Bendo</string>
              </widget>
             </item>
             <item>
-             <widget class="QComboBox" name="cmbStatus">
-              <item>
-               <property name="text">
-                <string>Diproses</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Siap Diambil</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Siap Dikirim</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Selesai</string>
-               </property>
-              </item>
-             </widget>
+             <widget class="QComboBox" name="cmbStatus"/>
             </item>
             <item>
              <widget class="QPushButton" name="btnSimpanStatus">
@@ -587,12 +618,26 @@ Bendo</string>
              </spacer>
             </item>
             <item>
+             <widget class="QLabel" name="lblSubtotal">
+              <property name="text">
+               <string>Subtotal: Rp 0</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblOngkir">
+              <property name="text">
+               <string>Ongkir: Rp 0</string>
+              </property>
+             </widget>
+            </item>
+            <item>
              <widget class="QLabel" name="lblTotal">
               <property name="styleSheet">
                <string>font-size: 13pt; font-weight: bold; color: #1b5e20;</string>
               </property>
               <property name="text">
-               <string>Total: Rp 0</string>
+               <string>Total Bayar: Rp 0</string>
               </property>
              </widget>
             </item>

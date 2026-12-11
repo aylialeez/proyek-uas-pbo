@@ -98,6 +98,15 @@ class Menu:
             )
 
     @staticmethod
+    def tampil_menu_tersedia():
+        """Daftar menu berstatus Tersedia untuk pilihan input pesanan."""
+        with Connection() as db:
+            return db.fetch_all(
+                "SELECT id_menu, nama_menu, harga FROM menu "
+                "WHERE keterangan = 'Tersedia' ORDER BY id_menu"
+            )
+
+    @staticmethod
     def ambil_menu(id_menu):
         with Connection() as db:
             b = db.fetch_one(

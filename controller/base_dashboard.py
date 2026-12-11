@@ -23,7 +23,8 @@ class BaseDashboard(QMainWindow):
         ui.btnMenu.clicked.connect(lambda: self._navigator.tampil("menu"))
         ui.btnKategori.clicked.connect(lambda: self._navigator.tampil("kategori"))
         ui.btnTransaksi.clicked.connect(lambda: self._navigator.tampil("transaksi"))
-        ui.btnDataUser.clicked.connect(lambda: self._navigator.tampil("user"))
+        ui.btnDataAdmin.clicked.connect(lambda: self._navigator.tampil("admin"))
+        ui.btnDataPelanggan.clicked.connect(lambda: self._navigator.tampil("pelanggan"))
         ui.btnLogout.clicked.connect(self.logout)
 
     def logout(self):

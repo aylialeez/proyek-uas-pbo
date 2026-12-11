@@ -57,3 +57,14 @@ class DetailTransaksi:
                 "WHERE d.id_transaksi = %s ORDER BY d.id_detail",
                 (id_transaksi,),
             )
+
+    @staticmethod
+    def untuk_transaksi(id_transaksi):
+        """Mengambil detail pesanan beserta id_menu untuk mode ubah pesanan."""
+        with Connection() as db:
+            return db.fetch_all(
+                "SELECT d.id_detail, d.id_menu, m.nama_menu, d.jumlah, d.harga, d.subtotal "
+                "FROM detail_transaksi d JOIN menu m ON m.id_menu = d.id_menu "
+                "WHERE d.id_transaksi = %s ORDER BY d.id_detail",
+                (id_transaksi,),
+            )

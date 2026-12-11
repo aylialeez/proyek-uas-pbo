@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DashboardDataAdmin</class>
+ <widget class="QMainWindow" name="DashboardDataAdmin">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1200</width>
+    <height>680</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Dashboard Data Admin</string>
+  </property>
+  <property name="styleSheet">
+   <string>
+QWidget { font-family: 'Segoe UI', 'Noto Sans', sans-serif; font-size: 10pt; color: #263238; }
+QMainWindow, QWidget#centralwidget { background: #f4f7f4; }
+QFrame#sidebar { background: #1b5e20; }
+QFrame#sidebar QLabel { color: white; }
+QLabel#lblBrand { font-size: 13pt; font-weight: bold; color: white; }
+QLabel#lblUser { color: #c8e6c9; font-size: 9pt; }
+QPushButton.nav, QPushButton[nav="true"] { text-align: left; padding: 10px 16px; border: none; color: #e8f5e9; background: transparent; border-radius: 6px; }
+QPushButton[nav="true"]:hover { background: #2e7d32; }
+QPushButton[nav="true"][active="true"] { background: #2e7d32; font-weight: bold; }
+QLabel#lblTitle { font-size: 18pt; font-weight: bold; color: #1b5e20; }
+QLabel#lblSubtitle { color: #78909c; }
+QGroupBox { background: white; border: 1px solid #dfe6df; border-radius: 8px; margin-top: 14px; padding: 12px; font-weight: bold; }
+QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; color: #1b5e20; }
+QLineEdit, QComboBox { background: white; border: 1px solid #b0bec5; border-radius: 6px; padding: 6px 8px; min-height: 22px; }
+QLineEdit:focus, QComboBox:focus { border: 1.5px solid #2e7d32; }
+QSpinBox, QDoubleSpinBox, QDateEdit { background: white; min-height: 30px; padding-left: 6px; }
+QLineEdit:read-only { background: #eceff1; color: #607d8b; }
+QPushButton { background: white; border: 1px solid #b0bec5; border-radius: 6px; padding: 6px 14px; }
+QPushButton:hover { background: #e8f5e9; }
+QPushButton[role="primary"] { background: #2e7d32; color: white; border: none; font-weight: bold; }
+QPushButton[role="primary"]:hover { background: #1b5e20; }
+QPushButton[role="danger"] { background: #c62828; color: white; border: none; font-weight: bold; }
+QPushButton[role="danger"]:hover { background: #8e0000; }
+QTableWidget { background: white; alternate-background-color: #f1f8f2; border: 1px solid #dfe6df; border-radius: 8px; gridline-color: #e0e0e0; selection-background-color: #a5d6a7; selection-color: #1b5e20; }
+QHeaderView::section { background: #2e7d32; color: white; padding: 8px; border: none; font-weight: bold; }
+</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="rootLayout" stretch="0,1">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QFrame" name="sidebar">
+      <property name="minimumSize">
+       <size>
+        <width>210</width>
+        <height>0</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>210</width>
+        <height>16777215</height>
+       </size>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::NoFrame</enum>
+      </property>
+      <layout class="QVBoxLayout" name="sidebarLayout">
+       <property name="spacing">
+        <number>6</number>
+       </property>
+       <property name="leftMargin">
+        <number>12</number>
+       </property>
+       <property name="topMargin">
+        <number>20</number>
+       </property>
+       <property name="rightMargin">
+        <number>12</number>
+       </property>
+       <property name="bottomMargin">
+        <number>20</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblBrand">
+         <property name="text">
+          <string>Sari Kacang Hijau
+Bendo</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblUser">
+         <property name="text">
+          <string>Login sebagai: admin</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="spacerTop">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>16</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnMenu">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>40</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>🍵  Menu</string>
+         </property>
+         <property name="nav" stdset="0">
+          <string>true</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnKategori">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>40</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>🗂  Kategori</string>
+         </property>
+         <property name="nav" stdset="0">
+          <string>true</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnTransaksi">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>40</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>🧾  Transaksi</string>
+         </property>
+         <property name="nav" stdset="0">
+          <string>true</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnDataAdmin">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>40</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>👤  Data Admin</string>
+         </property>
+         <property name="nav" stdset="0">
+          <string>true</string>
+         </property>
+         <property name="active" stdset="0">
+          <string>true</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnDataPelanggan">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>40</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>👥  Data Pelanggan</string>
+         </property>
+         <property name="nav" stdset="0">
+          <string>true</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="spacerBottom">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnLogout">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>40</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>⏻  Logout</string>
+         </property>
+         <property name="nav" stdset="0">
+          <string>true</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="contentArea">
+      <layout class="QVBoxLayout" name="contentLayout">
+       <property name="spacing">
+        <number>14</number>
+       </property>
+       <property name="leftMargin">
+        <number>24</number>
+       </property>
+       <property name="topMargin">
+        <number>20</number>
+       </property>
+       <property name="rightMargin">
+        <number>24</number>
+       </property>
+       <property name="bottomMargin">
+        <number>20</number>
+       </property>
+       <item>
+        <layout class="QVBoxLayout" name="headerLayout">
+         <property name="spacing">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblTitle">
+           <property name="text">
+            <string>Data Admin</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblSubtitle">
+           <property name="text">
+            <string>Kelola akun admin aplikasi pembukuan</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="grpForm">
+         <property name="title">
+          <string>Data Admin</string>
+         </property>
+         <layout class="QVBoxLayout" name="grpFormLayout">
+          <item>
+           <layout class="QFormLayout" name="formAdmin">
+            <property name="horizontalSpacing">
+             <number>12</number>
+            </property>
+            <property name="verticalSpacing">
+             <number>10</number>
+            </property>
+            <item row="0" column="0">
+             <widget class="QLabel" name="lblIdAdmin">
+              <property name="text">
+               <string>ID Admin</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLineEdit" name="txtIdAdmin">
+              <property name="maximumSize">
+               <size>
+                <width>420</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="readOnly">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="lblNama">
+              <property name="text">
+               <string>Nama</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLineEdit" name="txtNama">
+              <property name="maximumSize">
+               <size>
+                <width>420</width>
+                <height>16777215</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="lblUsername">
+              <property name="text">
+               <string>Username</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QLineEdit" name="txtUsername">
+              <property name="maximumSize">
+               <size>
+                <width>420</width>
+                <height>16777215</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="lblPassword">
+              <property name="text">
+               <string>Password</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QLineEdit" name="txtPassword">
+              <property name="maximumSize">
+               <size>
+                <width>420</width>
+                <height>16777215</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="btnRow">
+            <item>
+             <widget class="QPushButton" name="btnTambah">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>36</height>
+               </size>
+              </property>
+              <property name="text">
+               <string>Tambah</string>
+              </property>
+              <property name="role" stdset="0">
+               <string>primary</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnUbah">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>36</height>
+               </size>
+              </property>
+              <property name="text">
+               <string>Ubah</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnHapus">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>36</height>
+               </size>
+              </property>
+              <property name="text">
+               <string>Hapus</string>
+              </property>
+              <property name="role" stdset="0">
+               <string>danger</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnBersihkan">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>36</height>
+               </size>
+              </property>
+              <property name="text">
+               <string>Bersihkan</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="btnRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="searchRow">
+         <item>
+          <widget class="QLabel" name="lblCari">
+           <property name="text">
+            <string>Cari:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="txtCari"/>
+         </item>
+         <item>
+          <spacer name="searchSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tblAdmin">
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SingleSelection</enum>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+         <attribute name="horizontalHeaderDefaultSectionSize">
+          <number>150</number>
+         </attribute>
+         <attribute name="horizontalHeaderMinimumSectionSize">
+          <number>60</number>
+         </attribute>
+         <attribute name="horizontalHeaderStretchLastSection">
+          <bool>true</bool>
+         </attribute>
+         <attribute name="verticalHeaderVisible">
+          <bool>false</bool>
+         </attribute>
+         <column>
+          <property name="text">
+           <string>ID Admin</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Nama</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Username</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Password</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

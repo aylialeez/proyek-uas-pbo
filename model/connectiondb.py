@@ -2,7 +2,8 @@ import mysql.connector
 
 
 class Connection:
-    def __init__(self):
+    def __init__(self, autocommit=True):
+        self.__autocommit = autocommit
         self.conn = mysql.connector.connect(
             host="localhost",
             user="root",
@@ -10,7 +11,7 @@ class Connection:
             database="uas_pbo",
             use_pure=True,
             connection_timeout=5,
-            autocommit=True
+            autocommit=autocommit,
         )
         self.cursor = self.conn.cursor()
 
@@ -27,6 +28,12 @@ class Connection:
         self.cursor.execute(query, params or ())
         return self.cursor.fetchone()
 
+    def commit(self):
+        self.conn.commit()
+
+    def rollback(self):
+        self.conn.rollback()
+
     def close(self):
         try:
             self.cursor.close()
@@ -39,4 +46,9 @@ class Connection:
         return self
 
     def __exit__(self, tipe, nilai, jejak):
+        if not self.__autocommit and tipe is not None:
+            try:
+                self.rollback()
+            except Exception:
+                pass
         self.close()
