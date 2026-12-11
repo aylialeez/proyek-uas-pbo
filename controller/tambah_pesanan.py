@@ -1,5 +1,12 @@
-from PyQt5.QtCore import QDateTime
-from PyQt5.QtWidgets import QDialog, QMessageBox, QSpinBox, QTableWidgetItem
+from PyQt5.QtCore import QDateTime, Qt
+from PyQt5.QtWidgets import (
+    QCompleter,
+    QDialog,
+    QHeaderView,
+    QMessageBox,
+    QSpinBox,
+    QTableWidgetItem,
+)
 from mysql.connector import Error
 
 from controller.base_dashboard import rupiah
@@ -19,19 +26,31 @@ class TambahPesananDialog(QDialog):
         self.ui.setupUi(self)
         self.ui.spnJumlah.setGroupSeparatorShown(True)
 
+        header = self.ui.tblItem.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.Fixed)
+        header.setSectionResizeMode(2, QHeaderView.Fixed)
+        header.setSectionResizeMode(3, QHeaderView.Fixed)
+        self.ui.tblItem.setColumnWidth(1, 100)
+        self.ui.tblItem.setColumnWidth(2, 130)
+        self.ui.tblItem.setColumnWidth(3, 130)
+
         self.__id_transaksi = id_transaksi
         self.__menu_map = {}      # id_menu -> (nama_menu, harga)
         self.__harga_awal = {}    # id_menu -> harga satuan lama saat pesanan dibuat
         self.__items = []         # list of dict: id_menu, nama_menu, jumlah, harga
+        self.__completer = None
 
-        self.ui.cmbPengambilan.currentTextChanged.connect(self.atur_status_alamat)
+        self.muat_pilihan()
+
+        self.ui.cmbPengambilan.currentTextChanged.connect(self.atur_pengambilan)
+        self.ui.cmbWilayah.currentIndexChanged.connect(lambda _: self.perbarui_total())
         self.ui.btnTambahItem.clicked.connect(self.tambah_item)
         self.ui.btnHapusItem.clicked.connect(self.hapus_item)
         self.ui.btnSimpan.clicked.connect(self.simpan)
         self.ui.btnBatal.clicked.connect(self.reject)
 
-        self.muat_pilihan()
-        self.atur_status_alamat(self.ui.cmbPengambilan.currentText())
+        self.atur_pengambilan(self.ui.cmbPengambilan.currentText())
 
         if self.__id_transaksi is not None:
             self.setWindowTitle("Ubah Pesanan")
@@ -43,10 +62,22 @@ class TambahPesananDialog(QDialog):
     # ---------- inisialisasi data ----------
     def muat_pilihan(self):
         try:
-            self.ui.cmbPelanggan.clear()
-            self.ui.cmbPelanggan.addItem("-- pilih pelanggan --", None)
-            for id_pelanggan, nama, _, _ in Pelanggan.tampil_semua_pelanggan():
-                self.ui.cmbPelanggan.addItem(nama, id_pelanggan)
+            nama_pelanggan = [nama for _, nama, _, _ in Pelanggan.tampil_semua_pelanggan()]
+            completer = QCompleter(nama_pelanggan, self)
+            completer.setCaseSensitivity(Qt.CaseInsensitive)
+            completer.setFilterMode(Qt.MatchContains)
+            self.ui.txtNamaPelanggan.setCompleter(completer)
+            self.__completer = completer
+
+            self.ui.cmbPengambilan.clear()
+            self.ui.cmbPengambilan.addItems(Transaksi.PENGAMBILAN)
+
+            self.ui.cmbWilayah.clear()
+            for kode, label in Transaksi.WILAYAH_PILIHAN:
+                self.ui.cmbWilayah.addItem(label, kode)
+
+            self.ui.cmbPembayaran.clear()
+            self.ui.cmbPembayaran.addItems(Transaksi.PEMBAYARAN)
 
             self.ui.cmbMenu.clear()
             self.ui.cmbMenu.addItem("-- pilih menu --", None)
@@ -67,9 +98,9 @@ class TambahPesananDialog(QDialog):
                 self.reject()
                 return
 
-            idx = self.ui.cmbPelanggan.findData(transaksi.get_id_pelanggan())
-            if idx >= 0:
-                self.ui.cmbPelanggan.setCurrentIndex(idx)
+            pelanggan = Pelanggan.ambil_pelanggan(transaksi.get_id_pelanggan())
+            if pelanggan is not None:
+                self.ui.txtNamaPelanggan.setText(pelanggan.get_nama())
 
             tanggal = transaksi.get_tanggal()
             if hasattr(tanggal, "strftime"):
@@ -78,6 +109,13 @@ class TambahPesananDialog(QDialog):
                     self.ui.dtTanggal.setDateTime(qt_dt)
 
             self.ui.cmbPengambilan.setCurrentText(transaksi.get_metode_pengambilan())
+            self.atur_pengambilan(self.ui.cmbPengambilan.currentText())
+
+            if transaksi.get_wilayah():
+                idx_wilayah = self.ui.cmbWilayah.findData(transaksi.get_wilayah())
+                if idx_wilayah >= 0:
+                    self.ui.cmbWilayah.setCurrentIndex(idx_wilayah)
+
             self.ui.cmbPembayaran.setCurrentText(transaksi.get_metode_pembayaran())
             self.ui.txtAlamat.setPlainText(transaksi.get_alamat() or "")
             self.ui.cmbStatus.setCurrentText(transaksi.get_status_transaksi())
@@ -97,13 +135,27 @@ class TambahPesananDialog(QDialog):
             QMessageBox.warning(self, "Peringatan", f"Gagal memuat detail transaksi:\n{e}")
 
     # ---------- pengaturan form & item ----------
-    def atur_status_alamat(self, metode):
+    def atur_pengambilan(self, metode):
         diantar = metode == "Diantar"
-        self.ui.txtAlamat.setEnabled(diantar)
-        if diantar:
-            self.ui.txtAlamat.setPlaceholderText("Isi alamat pengiriman...")
+        self.ui.lblAlamat.setVisible(diantar)
+        self.ui.txtAlamat.setVisible(diantar)
+        self.ui.lblWilayah.setVisible(diantar)
+        self.ui.cmbWilayah.setVisible(diantar)
+        self.ui.lblOngkirCaption.setVisible(diantar)
+        self.ui.lblOngkir.setVisible(diantar)
+
+        status_sekarang = self.ui.cmbStatus.currentText()
+        daftar_status = Transaksi.status_untuk_pengambilan(metode)
+        self.ui.cmbStatus.blockSignals(True)
+        self.ui.cmbStatus.clear()
+        self.ui.cmbStatus.addItems(daftar_status)
+        if status_sekarang in daftar_status:
+            self.ui.cmbStatus.setCurrentText(status_sekarang)
         else:
-            self.ui.txtAlamat.setPlaceholderText("Alamat tidak diperlukan untuk Pick Up")
+            self.ui.cmbStatus.setCurrentIndex(0)
+        self.ui.cmbStatus.blockSignals(False)
+
+        self.perbarui_total()
 
     def cari_baris_menu(self, id_menu):
         for idx, item in enumerate(self.__items):
@@ -141,8 +193,18 @@ class TambahPesananDialog(QDialog):
         self.perbarui_total()
 
     def perbarui_total(self):
-        total = sum(item["jumlah"] * item["harga"] for item in self.__items)
-        self.ui.lblTotal.setText("Total: " + rupiah(total))
+        subtotal_menu = sum(item["jumlah"] * item["harga"] for item in self.__items)
+        pengambilan = self.ui.cmbPengambilan.currentText()
+        wilayah = self.ui.cmbWilayah.currentData()
+        if pengambilan == "Diantar" and wilayah in Transaksi.ONGKIR:
+            ongkir = Transaksi.hitung_ongkir(pengambilan, wilayah)
+        else:
+            ongkir = 0
+        total_bayar = subtotal_menu + ongkir
+
+        self.ui.lblSubtotal.setText(rupiah(subtotal_menu))
+        self.ui.lblOngkir.setText(rupiah(ongkir))
+        self.ui.lblTotal.setText(rupiah(total_bayar))
 
     def tambah_item(self):
         id_menu = self.ui.cmbMenu.currentData()
@@ -184,9 +246,10 @@ class TambahPesananDialog(QDialog):
 
     # ---------- simpan ----------
     def simpan(self):
-        id_pelanggan = self.ui.cmbPelanggan.currentData()
-        if id_pelanggan is None:
-            QMessageBox.warning(self, "Peringatan", "Pelanggan harus dipilih.")
+        nama_pelanggan = self.ui.txtNamaPelanggan.text().strip()
+        if not nama_pelanggan:
+            QMessageBox.warning(self, "Peringatan", "Nama pelanggan wajib diisi.")
+            self.ui.txtNamaPelanggan.setFocus()
             return
         if not self.__items:
             QMessageBox.warning(self, "Peringatan", "Tambahkan minimal satu item pesanan.")
@@ -194,26 +257,32 @@ class TambahPesananDialog(QDialog):
 
         pengambilan = self.ui.cmbPengambilan.currentText()
         alamat = self.ui.txtAlamat.toPlainText().strip()
-        if pengambilan == "Diantar" and not alamat:
-            QMessageBox.warning(self, "Peringatan", "Alamat wajib diisi jika pengambilan Diantar.")
-            return
+        wilayah = self.ui.cmbWilayah.currentData() if pengambilan == "Diantar" else None
+        if pengambilan == "Diantar":
+            if not wilayah:
+                QMessageBox.warning(self, "Peringatan", "Wilayah pengiriman wajib dipilih.")
+                return
+            if not alamat:
+                QMessageBox.warning(self, "Peringatan", "Alamat wajib diisi jika pengambilan Diantar.")
+                self.ui.txtAlamat.setFocus()
+                return
 
         transaksi = Transaksi()
         try:
-            transaksi.set_id_pelanggan(id_pelanggan)
             transaksi.set_tanggal(self.ui.dtTanggal.dateTime().toPyDateTime())
             transaksi.set_metode_pengambilan(pengambilan)
             transaksi.set_metode_pembayaran(self.ui.cmbPembayaran.currentText())
             transaksi.set_alamat(alamat if pengambilan == "Diantar" else None)
+            transaksi.set_wilayah(wilayah)
             transaksi.set_status_transaksi(self.ui.cmbStatus.currentText())
 
             items = [(item["id_menu"], item["jumlah"]) for item in self.__items]
             if self.__id_transaksi is None:
-                transaksi.tambah(items)
+                transaksi.tambah(items, nama_pelanggan=nama_pelanggan)
                 QMessageBox.information(self, "Informasi", "Pesanan berhasil ditambahkan.")
             else:
                 transaksi.set_id_transaksi(self.__id_transaksi)
-                transaksi.ubah(items)
+                transaksi.ubah(items, nama_pelanggan=nama_pelanggan)
                 QMessageBox.information(self, "Informasi", "Pesanan berhasil diubah.")
             self.accept()
         except ValueError as e:

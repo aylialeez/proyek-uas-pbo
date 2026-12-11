@@ -17,6 +17,10 @@ class TransaksiController(BaseDashboard):
 
         self.__filter = {}      # kosong = tampilkan semua transaksi
 
+        self.ui.cmbFilterStatus.clear()
+        self.ui.cmbFilterStatus.addItem("Semua")
+        self.ui.cmbFilterStatus.addItems(Transaksi.STATUS)
+
         self.ui.btnTambahPesanan.clicked.connect(self.tambah_pesanan)
         self.ui.btnUbahPesanan.clicked.connect(self.ubah_pesanan)
         self.ui.btnHapusPesanan.clicked.connect(self.hapus_pesanan)
@@ -36,6 +40,7 @@ class TransaksiController(BaseDashboard):
                 2: lambda v: v.strftime("%d-%m-%Y %H:%M") if hasattr(v, "strftime") else str(v),
                 5: lambda v: "-" if not v else str(v),
                 6: rupiah,
+                7: rupiah,
             })
             self.kosongkan_detail()
         self.jalankan(aksi)
@@ -83,7 +88,7 @@ class TransaksiController(BaseDashboard):
             return
         id_transaksi = int(self.ui.tblTransaksi.item(r, 0).text())
         nama_pelanggan = self.ui.tblTransaksi.item(r, 1).text()
-        status = self.ui.tblTransaksi.item(r, 7).text()
+        status = self.ui.tblTransaksi.item(r, 8).text()
 
         if status == "Selesai":
             pesan = (
@@ -106,7 +111,10 @@ class TransaksiController(BaseDashboard):
     # ---------- detail ----------
     def kosongkan_detail(self):
         self.ui.tblDetail.setRowCount(0)
-        self.ui.lblTotal.setText("Total: Rp 0")
+        self.ui.cmbStatus.clear()
+        self.ui.lblSubtotal.setText("Subtotal: Rp 0")
+        self.ui.lblOngkir.setText("Ongkir: Rp 0")
+        self.ui.lblTotal.setText("Total Bayar: Rp 0")
 
     def pilih_baris(self):
         r = self.baris_terpilih(self.ui.tblTransaksi)
@@ -119,8 +127,15 @@ class TransaksiController(BaseDashboard):
             detail = DetailTransaksi.tampil_detail_relasi(id_transaksi)
             self.isi_tabel(self.ui.tblDetail, detail, {3: rupiah, 4: rupiah})
             if transaksi is not None:
+                self.ui.cmbStatus.clear()
+                self.ui.cmbStatus.addItems(
+                    Transaksi.status_untuk_pengambilan(transaksi.get_metode_pengambilan())
+                )
                 self.ui.cmbStatus.setCurrentText(transaksi.get_status_transaksi())
-                self.ui.lblTotal.setText("Total: " + rupiah(transaksi.get_total_harga()))
+                subtotal = sum(baris[4] for baris in detail)
+                self.ui.lblSubtotal.setText("Subtotal: " + rupiah(subtotal))
+                self.ui.lblOngkir.setText("Ongkir: " + rupiah(transaksi.get_ongkir()))
+                self.ui.lblTotal.setText("Total Bayar: " + rupiah(transaksi.get_total_harga()))
         self.jalankan(aksi)
 
     # ---------- ubah status ----------
@@ -129,11 +144,18 @@ class TransaksiController(BaseDashboard):
         if r < 0:
             self.peringatan("Pilih transaksi pada tabel terlebih dahulu.")
             return
+        status_baru = self.ui.cmbStatus.currentText()
+        if not status_baru:
+            self.peringatan("Pilih status transaksi terlebih dahulu.")
+            return
         id_transaksi = int(self.ui.tblTransaksi.item(r, 0).text())
 
         def aksi():
             transaksi = Transaksi.ambil_transaksi(id_transaksi)
-            transaksi.set_status_transaksi(self.ui.cmbStatus.currentText())
+            if transaksi is None:
+                self.peringatan("Data transaksi tidak ditemukan.")
+                return
+            transaksi.set_status_transaksi(status_baru)
             transaksi.ubah_status_transaksi()
             self.info("Status transaksi berhasil diubah.")
             self.muat_tabel()
